@@ -1,0 +1,37 @@
+---
+description: Regras para agentes usando o Second Brain MCP — consultar grafo antes de sintetizar
+globs:
+  - second_brain/**/*
+  - "**/*.md"
+alwaysApply: false
+---
+
+# Second Brain — Regras do Agente
+
+Ao trabalhar com notas do vault ou responder perguntas sobre conhecimento pessoal:
+
+## Obrigatório antes de sintetizar ou editar
+
+1. Chame `query_knowledge_graph` ou `semantic_search` para recuperar contexto relevante
+2. Para perguntas de impacto ("devo mudar X?", "o que quebra?"), chame `get_neighborhood`
+3. Use `get_note` para ler conteúdo completo — nunca invente o texto de uma nota
+
+## Proibições
+
+- Não afirme relações entre notas sem evidência do grafo ou conteúdo recuperado
+- Não despeje o vault inteiro no contexto — use subgrafo + trechos relevantes
+- Trate `suggest_links` e `find_orphans` como candidatos, não verdade absoluta
+
+## Fluxo recomendado
+
+```
+Pergunta do usuário
+  → query_knowledge_graph (relacional) OU semantic_search (vago)
+  → get_note nos 3-8 nós mais relevantes
+  → get_neighborhood se mudança estrutural
+  → Resposta / edição proposta
+```
+
+## Após editar notas
+
+Chame `update_vault` para reindexar o grafo e embeddings.
