@@ -1,0 +1,73 @@
+---
+description: Regras para agentes usando o Second Brain MCP — consultar grafo antes de sintetizar
+globs:
+  - second_brain/**/*
+  - "**/*.md"
+alwaysApply: false
+---
+
+# Second Brain — Regras do Agente
+
+Ao trabalhar com notas do vault ou responder perguntas sobre conhecimento pessoal,
+trata as tools MCP como a única fonte de verdade. Não recites o vault de memória.
+
+## Escolha de tool (when-to-use)
+
+| Situação | Tool |
+|----------|------|
+| Relações, tags, backlinks, órfãs, "o que aponta para X?" | `query_knowledge_graph` |
+| Tópico vago / não sabes o título | `semantic_search` |
+| Precisas do texto completo ou de citar | `get_note` |
+| "O que quebra se eu mudar X?" / merge / rename | `get_neighborhood` |
+| Depois de criar/editar/apagar `.md` | `update_vault` |
+| Índice em falta, corrupto, ou rebuild total | `index_vault` (`clean=true`) |
+| Candidatos a wikilink | `suggest_links` (nunca como verdade) |
+| Notas isoladas | `find_orphans` (candidatos) |
+
+Não uses `semantic_search` para perguntas relacionais exactas. Não uses
+`query_knowledge_graph` para ler o corpo de uma nota.
+
+## Obrigatório antes de sintetizar ou editar
+
+1. Recupera contexto com `query_knowledge_graph` **ou** `semantic_search`.
+2. Chama `get_note` nos 3–8 nós mais relevantes. Nunca inventes o texto de uma nota.
+3. Para impacto estrutural, chama `get_neighborhood`.
+4. Coloca o contexto recuperado **antes** da tua resposta, no formato XML das tools
+   (`xml` em `get_note`, `context_xml` em `semantic_search`):
+
+```xml
+<note id="concepts/graph-rag" title="Graph RAG">
+…citação ou corpo…
+</note>
+```
+
+5. Antes de responder, extrai evidência em `<relevant_quotes>` (id da nota + trecho
+   literal). Só depois sintetiza. Se as quotes não chegam para responder, diz
+   explicitamente que não sabes — não completes com conhecimento geral como se
+   viesse do vault.
+
+## Anti-alucinação
+
+- Afirma relações (`LINKS_TO`, tags, backlinks) só com evidência do grafo ou do
+  conteúdo recuperado nesta sessão.
+- Cita `id` da nota (path slug) quando afirmares um facto do vault.
+- Se `get_note` devolver `error` / nota em falta: reporta a falha. Não improvises.
+- `suggest_links` e `find_orphans` são candidatos. Não os apresentes como ligações
+  já existentes.
+- Não despejes o vault inteiro no contexto — subgrafo + trechos.
+
+## Fluxo recomendado
+
+```
+Pergunta do usuário
+  → query_knowledge_graph (relacional) OU semantic_search (vago)
+  → get_note nos 3–8 nós mais relevantes
+  → get_neighborhood se mudança estrutural
+  → <relevant_quotes> a partir do XML recuperado
+  → Resposta / edição proposta  |  "não está no vault" se faltar evidência
+```
+
+## Após editar notas
+
+Chama `update_vault` (incremental: hash + delete de ficheiros removidos).
+Só uses `index_vault` com `clean=true` se o índice estiver errado ou vazio.

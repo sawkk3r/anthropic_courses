@@ -1,0 +1,31 @@
+[project]
+name = "second-brain"
+version = "0.1.0"
+description = "Local second brain with knowledge graph + semantic search, inspired by code-graph-rag"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-frontmatter>=1.1.0",
+    "chromadb>=0.5.0",
+    "mcp>=2.0.0",
+    "watchdog>=4.0.0",
+    "pyyaml>=6.0",
+    "sentence-transformers>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+second-brain = "second_brain.cli:main"
+second-brain-mcp = "second_brain.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["second_brain*"]

@@ -1,0 +1,8 @@
+.second_brain_data/
+.second_brain_data_test/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
