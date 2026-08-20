@@ -13,7 +13,7 @@ from second_brain.vector_store import VectorStore
 class QueryEngine:
     TEMPLATES = {
         "linking_to": r"(?:quem|which|what).*(?:link|referenc|cit).*(?:to|para|em)\s+['\"]?([^'\"?\n]+)['\"]?",
-        "tagged": r"(?:notas?|notes?).*(?:tag|etiqueta)\s+['\"]?([^'\"?\n]+)['\"]?",
+        "tagged": r"(?:notas?|notes?).*(?:tag(?:ged|s)?|etiqueta)\s+['\"]?([^'\"?\n]+)['\"]?",
         "backlinks": r"(?:backlinks?|entrantes|incoming).*(?:for|de|para)\s+['\"]?([^'\"?\n]+)['\"]?",
         "orphans": r"(?:orphan|órfã|orfã|sem link)",
         "neighborhood": r"(?:vizinh|neighborhood|blast|impacto|raio).*(?:of|de|para)\s+['\"]?([^'\"?\n]+)['\"]?",

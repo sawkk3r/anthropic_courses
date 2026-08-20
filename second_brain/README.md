@@ -79,7 +79,7 @@ Depois de configurar, indexe o vault:
 
 ```bash
 cd second_brain
-python evals/test_retrieval.py
+python3 evals/test_retrieval.py
 ```
 
 ## Regras para agentes
