@@ -32,6 +32,9 @@ second-brain query "What notes link to Second Brain?"
 # Busca semântica
 second-brain search "knowledge graph retrieval"
 
+# Incremental vault update
+second-brain update
+
 # Notas órfãs
 second-brain orphans
 ```
@@ -65,21 +68,22 @@ Depois de configurar, indexe o vault:
 
 | Tool | Descrição |
 |------|-----------|
-| `index_vault` | Indexa vault no grafo + vetores |
-| `update_vault` | Atualização incremental |
-| `query_knowledge_graph` | Consulta relacional em NL |
-| `semantic_search` | Busca por intenção |
-| `get_note` | Conteúdo + backlinks + tags |
+| `index_vault` | Indexação completa (opção `clean` para wipe) |
+| `update_vault` | Sync incremental: skip por `content_hash`, apaga notas removidas do disco |
+| `query_knowledge_graph` | Consulta relacional em EN/PT |
+| `semantic_search` | Busca por intenção + `context_xml` |
+| `get_note` | Conteúdo + backlinks + tags + campo `xml` |
 | `get_neighborhood` | Blast radius N-hop |
-| `find_orphans` | Notas isoladas |
-| `suggest_links` | Candidatos sem link explícito |
-| `record_access` | Trace de sessão |
+| `find_orphans` | Notas isoladas (candidatos) |
+| `suggest_links` | Candidatos semânticos; aceita id ou título |
+| `record_access` | Trace de sessão (`read` / `edit` / `search` / `suggest`) |
 
 ## Evals
 
 ```bash
 cd second_brain
 python3 evals/test_retrieval.py
+pytest tests/test_quick_wins.py
 ```
 
 ## Regras para agentes

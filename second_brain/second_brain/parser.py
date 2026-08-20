@@ -78,7 +78,8 @@ def parse_note_file(path: Path, vault_root: Path) -> ParsedNote | None:
         created=str(meta.get("created", "")) or None,
         updated=str(meta.get("updated", "")) or None,
         aliases=list(aliases),
-        content_hash=_content_hash(content),
+        # Hash the full file so frontmatter-only edits also trigger reindex.
+        content_hash=_content_hash(raw),
     )
 
     return ParsedNote(

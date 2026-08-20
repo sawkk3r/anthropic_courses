@@ -134,16 +134,16 @@ Ordem sugerida pelo README raiz:
 
 Ordenados por impacto:
 
-1. **Stale VectorStore no MCP** após `index_vault(clean=true)` — reinit `_query` / vectors em `mcp_server.py`
-2. **`suggest_links`** deve usar `note["id"]` resolvido, não o argumento cru (`query.py`)
-3. **Ingest incremental real** — usar `content_hash`, skip inalteradas, apagar notas removidas do disco; hoje `update_vault` = reindex full sem wipe
-4. **Rules + tool descriptions** estilo cursos Anthropic
-5. **Evals mais fortes** (pytest, recall@k, casos PT, regressão de wipe/incremental)
+1. ~~**Stale VectorStore no MCP** após `index_vault(clean=true)`~~ — feito (`_bind_query` + wipe resets handles)
+2. ~~**`suggest_links`** deve usar `note["id"]` resolvido~~ — feito
+3. ~~**Ingest incremental real**~~ — feito (`content_hash` do ficheiro completo, skip, delete do disco)
+4. ~~**Rules + tool descriptions** estilo cursos Anthropic~~ — feito
+5. **Evals mais fortes** — início feito (casos PT, recall@k/`max_rank`, pytest de regressão); falta pytest na CI e mais casos
 6. **Watch mode** — `watchdog` está em deps mas não usado
 7. **NL→query** — só regex em `QueryEngine.TEMPLATES`; `CYPHER_*` em config não usado
 8. Chunking por secção + retrieval híbrido (FTS + vector) — fase 2
 
-Quick wins sugeridos primeiro: (1), (2), (4), e um `update_vault` mínimo com hash.
+Quick wins §5.1–5.4 implementados neste round (agente local, 2026-08-20).
 
 ---
 
@@ -186,9 +186,9 @@ Não substituas o stack por Memgraph/Docker. Mantém SQLite+Chroma local.
 
 ## 8. Checklist rápido do agente local
 
-- [ ] Checkout `cursor/second-brain-graph-rag-31d5`
-- [ ] Ler este `HANDOFF.md` + `second_brain/docs/schema.md`
-- [ ] Correr evals 7/7 como baseline
-- [ ] Implementar quick wins §5
-- [ ] Commit/push na mesma branch (ou nova `cursor/...` se preferires)
+- [x] Checkout `cursor/second-brain-graph-rag-31d5`
+- [x] Ler este `HANDOFF.md` + `second_brain/docs/schema.md`
+- [x] Correr evals (agora 10/10: baseline + PT + suggest_links)
+- [x] Implementar quick wins §5
+- [x] Commit/push na mesma branch
 - [ ] Atualizar PR #1

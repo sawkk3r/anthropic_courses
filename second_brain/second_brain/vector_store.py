@@ -73,12 +73,17 @@ class VectorStore:
         except Exception:
             pass
 
+    def reset_handles(self) -> None:
+        """Drop cached Chroma client/collection so the next access reopens disk state."""
+        self._collection = None
+        self._client = None
+
     def wipe(self) -> None:
         try:
             self.client.delete_collection(self.COLLECTION)
         except Exception:
             pass
-        self._collection = None
+        self.reset_handles()
 
     def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
         if self.collection.count() == 0:

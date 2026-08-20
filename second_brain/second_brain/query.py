@@ -4,15 +4,36 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from xml.sax.saxutils import escape
 
 from second_brain.graph import KnowledgeGraph
 from second_brain.schema import EdgeType
 from second_brain.vector_store import VectorStore
 
 
+def format_note_xml(note_id: str, title: str, body: str) -> str:
+    """Wrap a note as XML so agents can treat retrieved docs as first-class context."""
+    safe_id = escape(note_id, {'"': "&quot;"})
+    safe_title = escape(title, {'"': "&quot;"})
+    cdata = (body or "").replace("]]>", "]]]]><![CDATA[>")
+    return f'<note id="{safe_id}" title="{safe_title}">\n<![CDATA[{cdata}]]>\n</note>'
+
+
+def format_hits_xml(hits: list[dict[str, Any]]) -> str:
+    parts = [
+        format_note_xml(
+            str(h.get("id", "")),
+            str(h.get("title", h.get("id", ""))),
+            str(h.get("snippet") or h.get("content") or ""),
+        )
+        for h in hits
+    ]
+    return "\n\n".join(parts)
+
+
 class QueryEngine:
     TEMPLATES = {
-        "linking_to": r"(?:quem|which|what).*(?:link|referenc|cit).*(?:to|para|em)\s+['\"]?([^'\"?\n]+)['\"]?",
+        "linking_to": r"(?:quem|quais|which|what).*(?:link|referenc|cit|apont).*(?:to|para|em)\s+['\"]?([^'\"?\n]+)['\"]?",
         "tagged": r"(?:notas?|notes?).*(?:tag(?:ged|s)?|etiqueta)\s+['\"]?([^'\"?\n]+)['\"]?",
         "backlinks": r"(?:backlinks?|entrantes|incoming).*(?:for|de|para)\s+['\"]?([^'\"?\n]+)['\"]?",
         "orphans": r"(?:orphan|órfã|orfã|sem link)",
@@ -115,6 +136,7 @@ class QueryEngine:
         return {
             **note,
             "content": content,
+            "xml": format_note_xml(note["id"], note["title"], content),
             "outgoing_links": [e["to_id"] for e in outgoing],
             "backlinks": [e["from_id"] for e in incoming],
             "tags": tags,
@@ -125,9 +147,10 @@ class QueryEngine:
         if not note:
             return []
 
-        linked = {e["to_id"] for e in self.graph.get_outgoing(note_id, EdgeType.LINKS_TO)}
-        linked.add(note_id)
-        return self.vectors.find_unlinked_similar(note_id, linked, limit=limit)
+        resolved_id = note["id"]
+        linked = {e["to_id"] for e in self.graph.get_outgoing(resolved_id, EdgeType.LINKS_TO)}
+        linked.add(resolved_id)
+        return self.vectors.find_unlinked_similar(resolved_id, linked, limit=limit)
 
     def semantic_search(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
         return self.vectors.search(query, limit=limit)

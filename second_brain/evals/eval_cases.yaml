@@ -25,6 +25,7 @@ cases:
     expected_notes:
       - concepts/second-brain
     limit: 5
+    max_rank: 3
 
   - id: semantic_graph_rag
     type: semantic_search
@@ -32,6 +33,7 @@ cases:
     expected_notes:
       - concepts/graph-rag
     limit: 5
+    max_rank: 3
 
   - id: neighborhood_second_brain
     type: neighborhood
@@ -45,3 +47,23 @@ cases:
     type: get_note
     note_id: concepts/graph-rag
     contains: "code-graph-rag"
+
+  - id: graph_linking_to_pkm_pt
+    type: graph_query
+    question: "Quais notas linkam para Second Brain?"
+    expected_notes:
+      - concepts/graph-rag
+      - concepts/knowledge-graph
+
+  - id: graph_tagged_rag_pt
+    type: graph_query
+    question: "Notas tagged rag"
+    expected_notes:
+      - concepts/graph-rag
+
+  - id: suggest_links_by_title
+    type: suggest_links
+    note_id: "Second Brain"
+    min_count: 1
+    unexpected_notes:
+      - concepts/second-brain

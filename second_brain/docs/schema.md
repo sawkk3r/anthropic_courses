@@ -48,3 +48,4 @@ Section  {id via edge metadata}
 - **Grafo:** SQLite em `.second_brain_data/graph.db`
 - **Vetores:** ChromaDB em `.second_brain_data/chroma`
 - **Embeddings:** `all-MiniLM-L6-v2` (local via sentence-transformers)
+- **Incremental:** `content_hash` é SHA-256 (16 hex) do ficheiro completo, incluindo frontmatter. `update_vault` salta hashes iguais e apaga notas que já não existem no disco.

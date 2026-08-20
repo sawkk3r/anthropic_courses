@@ -64,7 +64,17 @@ def run_evals() -> dict:
             found_ids = {r["id"].lower() for r in hits}
             expected = {e.lower() for e in case["expected_notes"]}
             ok = bool(expected & found_ids)
-            detail = {"found": list(found_ids), "expected": list(expected), "top": hits[:3]}
+            if ok and case.get("max_rank"):
+                ranks = [
+                    i for i, r in enumerate(hits, 1) if r["id"].lower() in expected
+                ]
+                ok = bool(ranks) and min(ranks) <= case["max_rank"]
+            detail = {
+                "found": list(found_ids),
+                "expected": list(expected),
+                "top": hits[:3],
+                "recall_at_k": ok,
+            }
 
         elif case_type == "orphans":
             orphans = engine.find_orphans()
@@ -83,7 +93,18 @@ def run_evals() -> dict:
         elif case_type == "get_note":
             note = engine.get_note_detail(case["note_id"])
             ok = note is not None and case.get("contains", "") in (note.get("content") or "")
+            if ok and note is not None:
+                ok = f'<note id="{note["id"]}"' in (note.get("xml") or "")
             detail = {"found": note is not None}
+
+        elif case_type == "suggest_links":
+            hits = engine.suggest_links(case["note_id"], limit=case.get("limit", 5))
+            found_ids = {r["id"].lower() for r in hits}
+            ok = len(hits) >= case.get("min_count", 1)
+            unexpected = {e.lower() for e in case.get("unexpected_notes", [])}
+            if unexpected:
+                ok = ok and not (unexpected & found_ids)
+            detail = {"suggestions": list(found_ids)}
 
         if ok:
             passed += 1

@@ -68,6 +68,23 @@ class KnowledgeGraph:
         with self._connect() as conn:
             conn.execute("DELETE FROM edges WHERE from_id = ?", (note_id,))
 
+    def delete_edges_of_type(self, from_id: str, edge_type: EdgeType | str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM edges WHERE from_id = ? AND edge_type = ?",
+                (from_id, str(edge_type)),
+            )
+
+    def delete_note(self, note_id: str) -> None:
+        """Remove a note, its incident edges, and access-log rows."""
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM edges WHERE from_id = ? OR to_id = ?",
+                (note_id, note_id),
+            )
+            conn.execute("DELETE FROM access_log WHERE note_id = ?", (note_id,))
+            conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+
     def add_edge(
         self,
         from_id: str,
