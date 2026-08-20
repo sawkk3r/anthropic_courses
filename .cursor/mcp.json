@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "second-brain": {
+      "command": "python",
+      "args": ["-m", "second_brain.mcp_server"],
+      "cwd": "/workspace/second_brain",
+      "env": {
+        "VAULT_PATH": "/workspace/second_brain/vault",
+        "DATA_DIR": "/workspace/second_brain/.second_brain_data",
+        "EMBEDDING_MODEL": "all-MiniLM-L6-v2"
+      }
+    }
+  }
+}
